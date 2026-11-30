@@ -18,11 +18,24 @@ Each slide has its own URL (`#/3`), so a reload keeps the slide.
 
 ## Develop
 
+The local server that matches Cloudflare Pages: `vite build --watch` writes the production `dist/` on each save, and `wrangler pages dev`
+(Cloudflare's own Pages emulator) serves it and reloads the browser. A change shows in about 1 s.
+
 ```
 npm install
-npm run dev                       # editing (hot reload)
-npm run build && npm run preview  # the deployed version, locally
+npm run watch   # terminal 1: rebuild dist/ on each save (the same build as Cloudflare)
+npm run pages   # terminal 2: serve dist/ like Cloudflare Pages on port 8788, with live reload
 ```
+
+On marcos-machine both run as systemd user services, reachable over Tailscale at http://marcos-machine.tail43bd00.ts.net:8788:
+
+```
+systemctl --user status slides-watch slides-pages      # state
+journalctl --user -u slides-watch -f                   # build log (errors show here)
+systemctl --user restart slides-watch slides-pages     # restart
+```
+
+`npm run dev` (Vite dev server, hot module reload) is faster but is not the production build; check with the commands above before a push.
 
 ## Structure
 
