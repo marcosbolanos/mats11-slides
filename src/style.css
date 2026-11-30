@@ -1,0 +1,101 @@
+/* All sizes are in pixels of the fixed 1920 x 1080 stage: reveal.js scales the whole stage, so nothing reflows. */
+:root {
+  --ink: #2b2b29;
+  --muted: #6f6f6b;
+  --accent: #2a78d6;
+}
+
+html, body, .reveal-viewport {
+  background: #111; /* the bars around the stage when the window is not 16:9 */
+}
+
+.reveal {
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-weight: 300;
+  color: var(--ink);
+}
+
+.reveal .slides {
+  background: #fff;
+  text-align: left;
+}
+
+.reveal .slides > section {
+  width: 1920px;
+  height: 1080px;
+  padding: 90px 110px;
+  box-sizing: border-box;
+}
+
+.reveal h1, .reveal h2 {
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 0 0 40px;
+}
+.reveal h1 { font-size: 104px; font-weight: 300; line-height: 1.1; }
+.reveal h2 { font-size: 72px; font-weight: 300; }
+.reveal p, .reveal li { font-size: 40px; line-height: 1.4; }
+.reveal code { font-size: 0.9em; color: var(--accent); }
+
+.title-block { position: absolute; left: 110px; bottom: 140px; width: 1100px; }
+.title-block .subtitle { color: var(--muted); margin: 0 0 30px; }
+.title-block .author { font-weight: 500; font-size: 36px; }
+
+/* text on the right half; the 3D content sits in the left half */
+.reveal ul.side { position: absolute; left: 1060px; top: 330px; width: 760px; margin: 0; }
+.reveal ul.side li { margin-bottom: 26px; }
+.reveal .body { width: 1500px; }
+/* the text stays above the 3D canvas and the fallback images */
+.reveal section > h1, .reveal section > h2, .reveal section > p { position: relative; z-index: 1; }
+.reveal ul.side, .title-block { z-index: 1; }
+
+/* the 3D canvas: behind the slide content, the size of the stage */
+#stage3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+#stage3d canvas { width: 1920px !important; height: 1080px !important; display: block; }
+
+/* fallback images: hidden unless WebGL fails */
+.reveal section img.fallback { display: none; }
+html.no-webgl #stage3d { display: none; }
+html.no-webgl .reveal section img.fallback {
+  display: block;
+  position: absolute;
+  left: 60px;
+  top: 210px;
+  width: 940px;
+  height: 800px;
+  z-index: 0;
+  object-fit: contain;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* the arrows (reveal.js controls) and the fullscreen button, lower right; they fade when the mouse does not move */
+.reveal .controls { color: var(--muted); right: 24px; bottom: 24px; transition: opacity 0.4s; }
+.corner-button {
+  position: fixed;
+  right: 128px;
+  bottom: 22px;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 26px;
+  cursor: pointer;
+  transition: opacity 0.4s;
+}
+.corner-button:hover, .reveal .controls button:hover { color: var(--ink); }
+body.idle .reveal .controls, body.idle .corner-button { opacity: 0.12; }

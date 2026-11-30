@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MATS 11 · Feature manifolds in ESM-2</title>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!--
+          Each slide is one <section> on a fixed 1920 x 1080 stage.
+          data-scene: the 3D state of the slide (see src/scenes.js); "none" hides the 3D canvas.
+          A fragment with data-scene-step="<state>" changes the 3D state on the same slide (one key press).
+          data-fallback: the image shown in place of the 3D canvas when WebGL is not available.
+        -->
+        <section data-scene="title" data-fallback="fallback/helix_angle.png">
+          <div class="title-block">
+            <h1>Feature manifolds in ESM-2</h1>
+            <p class="subtitle">How a protein language model encodes the face of an alpha helix</p>
+            <p class="author">Marcos Bolaños · MATS 11</p>
+          </div>
+        </section>
+
+        <section data-scene="helix-angle" data-fallback="fallback/helix_angle.png">
+          <h2>The helix face angle</h2>
+          <ul class="side">
+            <li>Each residue has an angle around the helix axis</li>
+            <li>0° is the buried direction</li>
+            <li class="fragment" data-scene-step="helix-moment">The hydrophobic moment: computed from the sequence</li>
+          </ul>
+        </section>
+
+        <section data-scene="pca-angle" data-fallback="fallback/pca_angle.png">
+          <h2>A ring in the residual stream</h2>
+          <ul class="side">
+            <li>Layer 28: one point per bin of the angle</li>
+            <li class="fragment" data-scene-step="pca-moment">Layer 3: the hydrophobic moment, a disc</li>
+          </ul>
+        </section>
+
+        <section data-scene="none">
+          <h2>A slide without 3D</h2>
+          <p class="body">The 3D canvas fades out on slides with <code>data-scene="none"</code>.</p>
+        </section>
+
+        <section data-scene="title" data-fallback="fallback/helix_angle.png">
+          <div class="title-block">
+            <h1>Thank you</h1>
+          </div>
+        </section>
+      </div>
+    </div>
+    <button id="fullscreen" class="corner-button" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
