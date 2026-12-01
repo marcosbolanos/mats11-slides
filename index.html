@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MATS 11 · Feature manifolds in ESM-2</title>
+    <!-- the slides are light only: browsers with an automatic dark mode (phones) must not darken them -->
+    <meta name="color-scheme" content="only light" />
+    <!-- opened from the home screen of a phone: full screen, without the browser bars -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Protein Language Models Encode Structural Context in Feature Manifolds</title>
   </head>
   <body>
     <div class="reveal">
@@ -14,40 +19,167 @@
           A fragment with data-scene-step="<state>" changes the 3D state on the same slide (one key press).
           data-fallback: the image shown in place of the 3D canvas when WebGL is not available.
         -->
-        <section data-scene="title" data-fallback="fallback/helix_angle.png">
+        <section data-scene="title" data-fallback="fallback/helix_moment.png">
+          <div class="logos">
+            <img src="logos/mats.svg" alt="MATS" />
+            <img src="logos/oxford.svg" alt="University of Oxford" />
+          </div>
           <div class="title-block">
-            <h1>Feature manifolds in ESM-2</h1>
-            <p class="subtitle">How a protein language model encodes the face of an alpha helix</p>
-            <p class="author">Marcos Bolaños · MATS 11</p>
+            <h1>Protein Language Models Encode Structural Context in Feature Manifolds</h1>
+            <p class="authors">Marcos Bolaños<sup>1</sup> · Piotr Jedryszek<sup>2</sup> · Oliver Crook<sup>2</sup></p>
+            <p class="affiliations"><sup>1</sup>MATS Research · <sup>2</sup>University of Oxford</p>
           </div>
         </section>
 
-        <section data-scene="helix-angle" data-fallback="fallback/helix_angle.png">
-          <h2>The helix face angle</h2>
-          <ul class="side">
-            <li>Each residue has an angle around the helix axis</li>
-            <li>0° is the buried direction</li>
-            <li class="fragment" data-scene-step="helix-moment">The hydrophobic moment: computed from the sequence</li>
+        <section data-scene="features" data-fallback="fallback/features.png">
+          <h2>Two α-helix features</h2>
+          <!-- the layout of paper figure 1: the hydrophobic moment at the left, the helix face angle at the right (3D content from src/scenes.js) -->
+          <p class="column-title" style="left: 80px">Hydrophobic moment, layer 3</p>
+          <p class="column-title" style="left: 960px">Helix face angle, layer 28</p>
+          <img class="key" src="keys/moment_key.png" alt="" style="left: 300px; top: 640px; width: 440px" />
+          <img class="key" src="keys/angle_key.png" alt="" style="left: 1180px; top: 650px; width: 440px" />
+        </section>
+
+        <section data-scene="chain-build" data-fallback="fallback/chain.png" class="fallback-right">
+          <h2>A protein is a chain of amino acids</h2>
+          <!-- the chain is built in the right half; each bullet is one step of the 3D state (src/scenes.js) -->
+          <ul class="side-left">
+            <li class="fragment" data-scene-step="chain-hydrophobic">Some amino acids are hydrophobic</li>
+            <li class="fragment" data-scene-step="chain-fold">Hydrophobic residues like to clump together</li>
+            <li class="fragment" data-scene-step="chain-spin">This is part of why proteins fold into 3D structures</li>
           </ul>
         </section>
 
-        <section data-scene="pca-angle" data-fallback="fallback/pca_angle.png">
-          <h2>A ring in the residual stream</h2>
-          <ul class="side">
-            <li>Layer 28: one point per bin of the angle</li>
-            <li class="fragment" data-scene-step="pca-moment">Layer 3: the hydrophobic moment, a disc</li>
+        <section data-scene="hm-build" data-fallback="fallback/helix3d.png" class="fallback-right">
+          <h2>Hydrophobic Moment</h2>
+          <ul class="side-left">
+            <li>α-helices are spiral-shaped structures commonly found in proteins</li>
+            <li class="fragment" data-fragment-index="0" data-scene-step="hm-colour">Sometimes, one side of the helix is more hydrophobic than the other</li>
+            <li class="fragment">How might we quantify this imbalance?</li>
           </ul>
+          <!-- the colour key of paper figure 2 comes in with the colours -->
+          <img class="key hydro-key fragment" data-fragment-index="0" src="keys/hydrophobicity_key.png" alt="" />
+        </section>
+
+        <section data-scene="hm-wheel" data-fallback="fallback/wheel.png" class="fallback-right">
+          <h2>Hydrophobic Moment</h2>
+          <!-- the helix turns to the top view, then changes into the wheel of paper figure 2; the first line comes in once the wheel is there -->
+          <div class="side-left">
+            <p class="after-wheel">Each residue can be represented as a vector:</p>
+            <ul>
+              <li class="fragment" data-scene-step="hm-arrows">Direction comes from its position on the helix</li>
+              <li class="fragment" data-scene-step="hm-norm">Norm is given by the residue's hydrophobicity</li>
+              <li class="fragment" data-scene-step="hm-sum">Add all of these vectors together to obtain <strong>hydrophobic moment</strong></li>
+              <li class="fragment">Its norm tells us how <strong>amphiphilic</strong> a helix is</li>
+            </ul>
+          </div>
+          <img class="key hydro-key" src="keys/hydrophobicity_key.png" alt="" />
+        </section>
+
+        <section data-scene="cloud-residues" data-fallback="fallback/cloud.png">
+          <h2>Hydrophobic Moment</h2>
+          <!-- the PCA of paper figure 1c (left half); 49,877 = the train helix residues of the PCA (tools/export_cloud.py, trainResidues) -->
+          <div class="side">
+            <p>We computed embeddings for 49,877 helix residues from ESM-2:</p>
+            <ul>
+              <li class="fragment" data-scene-step="cloud-means">Average them by hydrophobic moment, and they organize themselves around a low-dimensional manifold</li>
+              <li class="fragment" data-scene-step="cloud-plane">Hydrophobic moment mostly lies along a plane in latent space</li>
+              <li class="fragment" data-scene-step="cloud-axes">We describe this plane in terms of a <strong>cos direction</strong> and a <strong>sin direction</strong></li>
+            </ul>
+          </div>
+        </section>
+
+        <section data-scene="none" data-fallback="fallback/circuit.png" class="fallback-right">
+          <h2>The Hydrophobic Moment Circuit</h2>
+          <!-- paper figure 3 (src/circuit.js): each bullet is one step of the 3D state; the colour key shows with bullet 2 only -->
+          <div class="side-left">
+            <p>How does the model compute hydrophobic moment?</p>
+            <ul>
+              <li class="fragment" data-fragment-index="0" data-scene-step="circ-attention">We noticed that some attention heads only attend to fixed offsets</li>
+              <li class="fragment" data-fragment-index="1" data-scene-step="circ-fit">We fit a “hydrophobicity vector” on activations</li>
+              <li class="fragment" data-fragment-index="2" data-scene-step="circ-deal">We project this vector through each “fixed-offset” head</li>
+              <li class="fragment" data-fragment-index="3" data-scene-step="circ-drop">Then we project them onto the hydrophobic moment plane</li>
+            </ul>
+          </div>
+          <img class="key hydro-key fragment fade-in-then-out" data-fragment-index="1" src="keys/hydrophobicity_key.png" alt="" />
+        </section>
+
+        <section data-scene="circ-compare" data-fallback="fallback/compare.png" class="fallback-wide">
+          <h2>The Hydrophobic Moment Circuit</h2>
+          <p class="centre-line">The outputs approximate the same weight vectors we would have used to compute hydrophobic moment</p>
+          <!-- one more step without text: the two sums (hydrophobic moments) -->
+          <span class="fragment" data-scene-step="circ-moments"></span>
+        </section>
+
+        <section data-scene="face-wheel" data-fallback="fallback/face.png" class="fallback-right">
+          <h2>Helix Face Angle</h2>
+          <!-- the wheel of slide 5 with the helix face angle of one residue; then the buried side in the protein of figure 1 -->
+          <ul class="side-left">
+            <li>Helix face angle is the angle of a residue around an α-helix</li>
+            <li class="fragment" data-scene-step="face-buried">Helix face angle is 0° when a residue is facing the most buried part of a helix</li>
+            <!-- one more step without text: the buried side arrow -->
+            <span class="fragment" data-scene-step="face-side"></span>
+          </ul>
+        </section>
+
+        <section data-scene="none" data-fallback="fallback/attention.png" class="fallback-right fallback-step-1">
+          <h2>The Helix Face Angle Circuit</h2>
+          <!-- bullet 1: the same 3D as slide 7 bullet 1; then the plot of the 180 heads of the ablations of figure 3b (src/heads.js) -->
+          <div class="side-left">
+            <p>Compared with hydrophobic moment, the model computes it by similar mechanisms:</p>
+            <ul>
+              <li class="fragment" data-scene-step="circ-attention">In the layers where it emerges, we also see <strong class="fixed">“fixed-offset” heads</strong></li>
+              <li class="fragment" data-scene-step="none">We tried ablating different <strong>combinations</strong> of attention heads</li>
+              <li class="fragment">Ablating the 14 <strong class="fixed">“fixed-offset” heads</strong><span class="ellipsis">…</span><span class="fragment"> had about the <strong>same effect</strong> as ablating all 166 other heads</span></li>
+              <li class="fragment">Ablating all attention heads led to the feature never emerging</li>
+            </ul>
+          </div>
+          <div class="head-plot">
+            <p class="head-plot-title">attention heads of layers 22 to 30</p>
+            <div class="head-grid"></div>
+          </div>
+        </section>
+
+        <section data-scene="steer-ring" data-fallback="fallback/steer.png" class="fallback-right steer-slide">
+          <h2>Steering Helix Face Angle</h2>
+          <!-- the helix face angle PCA of figure 1 and the fitted ellipse (src/steer.js); the prediction for the steered residue of figure 4a
+               (src/steerplot.js, tools/export_steering.py) -->
+          <div class="side-left">
+            <p>We steered the helix face angle around its elliptical manifold:</p>
+            <ul>
+              <li class="fragment" data-fragment-index="0" data-scene-step="steer-swing">This seldom changed the top prediction, nor was the top prediction usually correct</li>
+              <li class="fragment" data-fragment-index="1" data-scene-step="steer-eh">But it had a big impact on the model's <strong>expected hydrophobicity</strong></li>
+              <li class="fragment" data-fragment-index="2">This is coherent with our understanding of biology</li>
+            </ul>
+          </div>
+          <!-- the colour key of the sphere and of the E[H] swatch (paper figure 4), from the E[H] step -->
+          <img class="key steer-key fragment" data-fragment-index="1" src="keys/hydrophobicity_key_figure4.png" alt="" />
+          <div class="steer-panel">
+            <p class="steer-title">prediction for the masked residue (true: <span class="steer-true"></span>)</p>
+            <div class="steer-plot"></div>
+          </div>
+          <p class="steer-eh"><span class="steer-eh-swatch"></span>E[H] = <span class="steer-eh-value"></span></p>
         </section>
 
         <section data-scene="none">
-          <h2>A slide without 3D</h2>
-          <p class="body">The 3D canvas fades out on slides with <code>data-scene="none"</code>.</p>
+          <h2>Conclusion</h2>
+          <ul class="side-left conclusion">
+            <li class="fragment">We want to make biological AI models more <strong>secure</strong> and <strong>transparent</strong></li>
+            <li class="fragment">For future interpretability work, non-linear feature geometries will matter</li>
+            <li class="fragment">Studying such features will be tractable</li>
+          </ul>
         </section>
 
-        <section data-scene="title" data-fallback="fallback/helix_angle.png">
+        <!-- the last slide: contact (the QR code is made by tools/export_qr.py) -->
+        <section data-scene="none">
           <div class="title-block">
-            <h1>Thank you</h1>
+            <h1>Thank you!</h1>
+            <p class="contact"><a href="mailto:hello@marcosbolanos.io"><svg class="mail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg>hello@marcosbolanos.io</a></p>
+            <p class="contact"><a href="https://x.com/marcosqanil"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg>@marcosqanil</a></p>
           </div>
+          <figure class="qr">
+            <img src="contact/linkedin_qr.png" alt="QR code: linkedin.com/in/marcos-bolanos" />
+          </figure>
         </section>
       </div>
     </div>

@@ -6,6 +6,8 @@ Writes into local/mats11-slides/public/models/:
   protein.glb   meshes "helix_angle" and "helix_moment" (the same ribbon of the figure 1 helix, A5EBK6 185-203, with vertex colours of
                 the helix face angle and of the hydrophobic moment, as in paper figure 1) and "protein" (a thin grey tube along the CA trace
                 of the rest of the protein). Coordinates in angstrom, centred on the helix, the helix axis along +y.
+  protein_extras.json  the 0 degree arrows of the moment and of the helix face angle and the 15 angstrom sphere of paper figure 1, and the
+                yaw of the figure 1 camera, in the frame of protein.glb.
   pca.json      the PCA points of paper figure 1 (small bins): {"angle": {"points": [[x,y,z]...], "colors": [[r,g,b]...]}, "moment": {...}},
                 each cloud scaled to a radius of about 1, in the view frame of figure 1 (cos direction up).
 """
@@ -21,6 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "nb18"))
 import figure1 as f1  # noqa: E402
 import figure_split as fs  # noqa: E402
 import structure_render as sr  # noqa: E402
+from biomanifolds.labels import sequence_labels  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[1] / "public" / "models"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -85,6 +88,26 @@ for name, mesh in [("helix_angle", helix_angle), ("helix_moment", helix_moment),
 scene.export(OUT / "protein.glb")
 print(f"protein.glb: helix {len(helix_angle.vertices)} vertices x2, protein {len(protein.vertices)} vertices; "
       f"extent {np.ptp(scene.bounds, axis=0).round(1)} A")
+
+# the arrows and the sphere of paper figure 1, in the same frame: the 0 degree arrow of the moment (the hydrophobic moment of the middle residue,
+# from its local axis, toward the hydrophobic face) and of the helix face angle (the buried direction), both at 90 degrees from the axis of the
+# whole helix (as in figure_split.render_coloured), and the 15 angstrom sphere around the axis point of the middle residue
+k = b["residue"] - START
+flat = lambda v: sr.unit(v - (v @ whole) * whole)
+moment_dir = flat(sr.moment_vectors(g, sequence_labels.eisenberg_hydrophobicity(s["sequence"])[START:END])[k])
+to_frame = lambda point: (frame @ (np.asarray(point) - centre)).round(3).tolist()
+to_frame_dir = lambda vector: (frame @ np.asarray(vector)).round(4).tolist()
+extras = {
+    "momentArrow": {"origin": to_frame(g["origin"][k]), "direction": to_frame_dir(moment_dir), "length": float(sr.BURIED_ARROW)},
+    "buriedArrow": {"origin": to_frame(b["axis_point"]), "direction": to_frame_dir(flat(b["direction"])), "length": float(sr.BURIED_ARROW)},
+    "sphere": {"centre": to_frame(b["axis_point"]), "radius": float(b["radius"])},
+    "paperView": {"yawDegrees": -float(sr.VIEW_TURN), "note": "the camera of figure 1 looks along cos(VIEW_TURN) z + sin(VIEW_TURN) x of this frame"},
+    # the buried side of the middle residue (af2_structure_labels.buried_centre): its CA, the CA atoms in the mean (nearer than 15 A to its axis
+    # point, without its own helix) and their mean, the local centre
+    "buried": {"residueCA": to_frame(CA[b["residue"]]), "counted": [to_frame(CA[j]) for j in b["counted"]], "centre": to_frame(b["centre"])},
+}
+(OUT / "protein_extras.json").write_text(json.dumps(extras, indent=1))
+print("protein_extras.json:", {key: value for key, value in extras.items() if key != "paperView"})
 
 # the PCA clouds of paper figure 1 (small bins), in the view frame of figure 1
 clouds = {}

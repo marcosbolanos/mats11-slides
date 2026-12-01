@@ -1,8 +1,10 @@
 /* All sizes are in pixels of the fixed 1920 x 1080 stage: reveal.js scales the whole stage, so nothing reflows. */
 :root {
+  color-scheme: only light; /* no automatic dark mode */
   --ink: #2b2b29;
   --muted: #6f6f6b;
   --accent: #2a78d6;
+  --fixed-offset: #2a78d6; /* the fixed-offset heads (slides 7 and 10): the blue of the head of paper figure 3 (circuit.json heads[0].colour) */
 }
 
 html, body, .reveal-viewport {
@@ -39,13 +41,35 @@ html, body, .reveal-viewport {
 .reveal p, .reveal li { font-size: 40px; line-height: 1.4; }
 .reveal code { font-size: 0.9em; color: var(--accent); }
 
-.title-block { position: absolute; left: 110px; bottom: 140px; width: 1100px; }
-.title-block .subtitle { color: var(--muted); margin: 0 0 30px; }
-.title-block .author { font-weight: 500; font-size: 36px; }
+.title-block { position: absolute; left: 110px; top: 330px; width: 1080px; }
+.reveal .title-block h1 { font-size: 84px; line-height: 1.12; margin-bottom: 64px; }
+.reveal .title-block .authors { font-weight: 500; font-size: 38px; margin: 0 0 14px; }
+.reveal .title-block .affiliations { color: var(--muted); font-size: 32px; margin: 0; }
+.reveal .title-block sup { font-size: 0.6em; vertical-align: super; line-height: 0; }
+/* the logos of the title slide, top left: MATS, then the University of Oxford (logos/oxford.svg: the official logo, from Wikimedia Commons) */
+.reveal section .logos { position: absolute; left: 80px; top: 64px; display: flex; align-items: center; gap: 56px; z-index: 1; }
+.reveal section .logos img { height: 76px; width: auto; margin: 0; border: 0; box-shadow: none; }
 
 /* text on the right half; the 3D content sits in the left half */
 .reveal ul.side { position: absolute; left: 1060px; top: 330px; width: 760px; margin: 0; }
 .reveal ul.side li { margin-bottom: 26px; }
+/* text on the left half; the 3D content sits in the right half */
+.reveal .side-left { position: absolute; left: 110px; top: 300px; width: 820px; margin: 0; z-index: 1; }
+.reveal .side-left li { margin-bottom: 30px; }
+.reveal .side-left p { margin: 0 0 30px; }
+.reveal .side-left ul { margin: 0; }
+.reveal .side-left strong { font-weight: 700; }
+/* text on the right half, with a first line without a bullet (the 3D content sits in the left half) */
+.reveal div.side { position: absolute; left: 1010px; top: 300px; width: 820px; margin: 0; z-index: 1; }
+.reveal div.side p { margin: 0 0 30px; }
+.reveal div.side ul { margin: 0; }
+.reveal div.side li { margin-bottom: 30px; }
+.reveal div.side strong { font-weight: 700; }
+/* the colour key of the hydrophobicity, at the right of the helix */
+.reveal img.hydro-key { left: 1700px; top: 300px; width: 190px; }
+/* a line that comes in once the 3D animation of the slide is done (only when the slide is entered going forward; src/main.js sets data-enter) */
+html[data-enter="forward"] .reveal section.present .after-wheel { animation: after-wheel 0.8s cubic-bezier(.26,.86,.44,.985) 2.9s both; }
+@keyframes after-wheel { from { opacity: 0; } to { opacity: 1; } }
 .reveal .body { width: 1500px; }
 /* the text stays above the 3D canvas and the fallback images */
 .reveal section > h1, .reveal section > h2, .reveal section > p { position: relative; z-index: 1; }
@@ -59,11 +83,11 @@ html, body, .reveal-viewport {
   width: 1920px;
   height: 1080px;
   pointer-events: none;
-  transition: opacity 0.6s;
 }
 #stage3d canvas { width: 1920px !important; height: 1080px !important; display: block; }
 
 /* fallback images: hidden unless WebGL fails */
+/* (a slide with its 3D content in the right half has the class fallback-right) */
 .reveal section img.fallback { display: none; }
 html.no-webgl #stage3d { display: none; }
 html.no-webgl .reveal section img.fallback {
@@ -99,3 +123,80 @@ html.no-webgl .reveal section img.fallback {
 }
 .corner-button:hover, .reveal .controls button:hover { color: var(--ink); }
 body.idle .reveal .controls, body.idle .corner-button { opacity: 0.12; }
+
+/* paper figure 1 layout (slide 2): one title over each column, the colour keys between the structures and the PCA clouds */
+.reveal p.column-title { position: absolute; top: 205px; width: 880px; margin: 0; text-align: center; font-size: 36px; color: var(--ink); z-index: 1; }
+.reveal section img.key { position: absolute; height: auto; margin: 0; border: 0; box-shadow: none; z-index: 1; }
+
+/* the progress bar (top, MATS red) and the slide number (bottom left): inside the stage, on every slide after the title */
+#progress { position: absolute; left: 0; top: 0; height: 7px; width: 0; background: #801323; z-index: 30; transition: width 0.5s; }
+#slide-number { position: absolute; left: 44px; bottom: 30px; font-size: 26px; color: var(--muted); z-index: 30; font-variant-numeric: tabular-nums; }
+html.on-title #progress, html.on-title #slide-number { display: none; }
+html.no-webgl .reveal section.fallback-right img.fallback { left: 960px; width: 720px; } /* leaves room for a colour key at the right */
+/* a line of text in the middle of the slide, under the title */
+.reveal p.centre-line { position: absolute; left: 160px; top: 215px; width: 1600px; margin: 0; text-align: center; z-index: 1; }
+/* a fallback image across the whole width, under the title */
+html.no-webgl .reveal section.fallback-wide img.fallback { left: 110px; top: 330px; width: 1700px; height: 700px; }
+/* touch screens (phones, tablets): no mouse, so the buttons never fade; light buttons on a dark round box, visible on the slide and on the
+   dark bars around it. Swipes also change the slide (reveal.js). */
+@media (pointer: coarse) {
+  body.idle .reveal .controls, body.idle .corner-button { opacity: 1; }
+  .reveal .controls { color: #f2f2ee; background: rgba(30, 30, 28, 0.55); border-radius: 18px; }
+  .corner-button { color: #f2f2ee; background: rgba(30, 30, 28, 0.55); border-radius: 12px; }
+}
+/* no fullscreen in this browser (e.g. Safari on iPhone): no button */
+html.no-fullscreen .corner-button { display: none; }
+/* slide 10: the plot of the 180 heads (src/heads.js). Step 2 (data-step on the section, src/main.js): the bars come in; step 3: only the
+   fixed-offset heads (blue, --fixed-offset); step 4: only the other heads; step 5: all the heads. */
+.reveal .head-plot { position: absolute; left: 1010px; top: 280px; width: 820px; z-index: 1; opacity: 0; transition: opacity 0.4s; }
+.reveal .head-plot-title { margin: 0 0 22px 74px; font-size: 34px; color: var(--ink); }
+.reveal .head-grid text { font-size: 26px; fill: var(--muted); font-family: 'Nunito', system-ui, sans-serif; }
+.reveal .head-grid rect.head { opacity: 0; transition: opacity 0.35s, transform 0.35s; transform-box: fill-box; transform-origin: 50% 100%; }
+.reveal .head-grid rect.other { fill: var(--ink); }
+.reveal .head-grid rect.fixed { fill: var(--fixed-offset); }
+/* the words "fixed-offset heads" in the text: bold, in the same blue as the bars */
+.reveal strong.fixed { font-weight: 700; color: var(--fixed-offset); }
+.reveal section[data-step="2"] .head-plot, .reveal section[data-step="3"] .head-plot, .reveal section[data-step="4"] .head-plot,
+.reveal section[data-step="5"] .head-plot { opacity: 1; }
+.reveal section[data-step="2"] .head-grid rect.head { opacity: 1; transition-delay: var(--d); }
+.reveal section[data-step="3"] .head-grid rect.other { opacity: 0.1; }
+.reveal section[data-step="3"] .head-grid rect.fixed { opacity: 1; transform: scaleY(1.12); }
+.reveal section[data-step="4"] .head-grid rect.other { opacity: 1; transform: scaleY(1.12); }
+.reveal section[data-step="4"] .head-grid rect.fixed { opacity: 0.18; }
+.reveal section[data-step="5"] .head-grid rect.head { opacity: 1; }
+/* the ellipsis of a bullet goes when the rest of the bullet comes */
+.reveal li:has(.fragment.visible) .ellipsis { display: none; }
+/* the fallback image of slide 10 is only for its 3D step (bullet 1) */
+html.no-webgl .reveal section.fallback-step-1:not([data-step="1"]) img.fallback { display: none; }
+/* slide 11: the probability plot of the steered residue (src/steerplot.js) under the 3D, from step 1; E[H] at the right of the 3D, from
+   step 2 (data-step on the section, src/main.js) */
+.reveal .steer-panel { position: absolute; left: 990px; top: 530px; z-index: 1; opacity: 0; transition: opacity 0.6s; }
+.reveal .steer-title { margin: 0 0 6px 84px; font-size: 28px; color: var(--muted); }
+.reveal .steer-plot line.grid { stroke: #e2e1dc; stroke-width: 1.5; }
+.reveal .steer-plot line.axis { stroke: var(--ink); stroke-width: 2; }
+.reveal .steer-plot text { font-family: 'Nunito', system-ui, sans-serif; }
+.reveal .steer-plot text.tick { font-size: 22px; fill: var(--muted); }
+.reveal .steer-plot text.letter { font-size: 24px; fill: var(--ink); font-weight: 500; }
+.reveal .steer-plot text.letter.true { font-weight: 700; text-decoration: underline; }
+.reveal .steer-plot rect.bar { stroke: #b9b9b4; stroke-width: 1; }
+.reveal p.steer-eh { position: absolute; left: 1290px; top: 250px; margin: 0; font-size: 48px; color: var(--ink); z-index: 1; opacity: 0; transition: opacity 0.6s;
+  background: rgba(255, 255, 255, 0.92); border: 2px solid #c9c9c4; border-radius: 18px; padding: 10px 26px; font-variant-numeric: tabular-nums; }
+.reveal p.steer-eh .steer-eh-value { font-weight: 700; }
+.reveal p.steer-eh .steer-eh-swatch { display: inline-block; width: 30px; height: 30px; margin-right: 18px; border-radius: 50%; border: 2px solid #b9b9b4; vertical-align: -3px; }
+/* data-step counts the visible fragments: 1 = the swing, 3 = E[H] (its bullet and the colour key), 4 = the last bullet */
+.reveal section.steer-slide:not([data-step="0"]) .steer-panel { opacity: 1; }
+.reveal section.steer-slide:is([data-step="3"], [data-step="4"]) p.steer-eh { opacity: 1; }
+/* the colour key of the E[H] step, at the right of E[H] */
+.reveal img.steer-key { left: 1730px; top: 120px; width: 150px; }
+/* without WebGL, the backup image of slide 11 shows only before the plot comes (the plot and E[H] are HTML and do not need WebGL) */
+html.no-webgl .reveal section.steer-slide:not([data-step="0"]) img.fallback { display: none; }
+/* slide 12: the conclusion, larger bullets */
+.reveal ul.conclusion { top: 330px; width: 1500px; }
+.reveal ul.conclusion li { margin-bottom: 48px; font-size: 48px; }
+/* the last slide: the email under the title, the LinkedIn QR code at the right */
+.reveal .title-block p.contact { font-size: 44px; margin: 0 0 18px; }
+.reveal .title-block p.contact svg.x-icon { width: 46px; height: 38px; fill: var(--ink); }
+.reveal .title-block p.contact a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 18px; }
+.reveal .title-block p.contact svg.mail-icon { width: 46px; height: 46px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.reveal figure.qr { position: absolute; left: 1290px; top: 250px; width: 480px; margin: 0; text-align: center; z-index: 1; }
+.reveal figure.qr img { width: 480px; height: 480px; margin: 0; border: 0; box-shadow: none; }
