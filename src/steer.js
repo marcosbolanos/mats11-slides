@@ -83,22 +83,6 @@ export class SteerActor {
     const curve = new THREE.CatmullRomCurve3(Array.from({ length: 180 }, (_, i) => this.at(i * 2)), true);
     this.ellipse = new THREE.Mesh(new THREE.TubeGeometry(curve, 360, 0.007, 6, true), new THREE.MeshBasicMaterial({ color: RED, transparent: true }));
     this.sphere = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 16), new THREE.MeshStandardMaterial({ color: RED, roughness: 0.35, transparent: true }));
-    // with `eh`, the sphere takes the colour of E[H] at its angle (the scale of paper figure 4, as the swatch of src/steerplot.js)
-    const r = data.residue;
-    this.red = new THREE.Color(RED);
-    this.scale = r.scale.map((c) => new THREE.Color(c));
-    this.ehAt = (degrees) => { // E[H] at an angle: linear between the two nearest targets
-      const step = r.targets[1] - r.targets[0];
-      const u = ((((degrees - r.targets[0]) % 360) + 360) % 360) / step;
-      const k0 = Math.floor(u) % r.targets.length;
-      const w = u - Math.floor(u);
-      return r.eh[k0] + w * (r.eh[(k0 + 1) % r.targets.length] - r.eh[k0]);
-    };
-    this.colourOf = (eh) => { // continuous along the 21 colours of the scale, from -limit to +limit
-      const u = Math.min(Math.max((eh + r.limit) / (2 * r.limit), 0), 1) * (this.scale.length - 1);
-      const k = Math.min(Math.floor(u), this.scale.length - 2);
-      return this.scale[k].clone().lerp(this.scale[k + 1], u - k);
-    };
     this.orient.add(this.points, this.ellipse, this.sphere);
     this.label = angleLabel();
     this.group.add(this.label); // its place is set in world units, see apply
@@ -150,7 +134,6 @@ export class SteerActor {
     this.points.material.opacity = 0.16 * s.opacity;
     this.ellipse.material.opacity = 0.85 * s.opacity;
     this.sphere.material.opacity = s.opacity;
-    this.sphere.material.color.copy(this.red).lerp(this.colourOf(this.ehAt(this.angle)), s.eh);
     this.sphere.position.copy(this.at(this.angle));
     // the label: beside the sphere, outside the ellipse, at a fixed size
     this.group.updateMatrixWorld(true);

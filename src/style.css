@@ -186,7 +186,7 @@ html.no-webgl .reveal section.fallback-step-1:not([data-step="1"]) img.fallback 
 /* data-step counts the visible fragments: 1 = the swing, 3 = E[H] (its bullet and the colour key), 4 = the last bullet */
 .reveal section.steer-slide:not([data-step="0"]) .steer-panel { opacity: 1; }
 .reveal section.steer-slide:is([data-step="3"], [data-step="4"]) p.steer-eh { opacity: 1; }
-/* the colour key of the E[H] step, at the right of E[H] */
+/* the colour key of the E[H] step (the colour of the E[H] swatch), at the right of E[H] */
 .reveal img.steer-key { left: 1730px; top: 120px; width: 150px; }
 /* without WebGL, the backup image of slide 11 shows only before the plot comes (the plot and E[H] are HTML and do not need WebGL) */
 html.no-webgl .reveal section.steer-slide:not([data-step="0"]) img.fallback { display: none; }

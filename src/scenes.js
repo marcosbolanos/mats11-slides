@@ -32,7 +32,7 @@ const CIRCUIT = {
 };
 const ACTS = { pos: [0, 0, 0], scale: 32, opacity: 0 };
 // the steering slide (11): the keys are explained in src/steer.js
-const STEER = { pos: [0, 0, 0], scale: 32, opacity: 0, tilt: 0, rock: 0, swing: 0, eh: 0 };
+const STEER = { pos: [0, 0, 0], scale: 32, opacity: 0, tilt: 0, rock: 0, swing: 0 };
 const HELIX = {
   pos: [0, 0, 0], scale: 1.75, wheelScale: 1.8, opacity: 0, build: 0, colour: 0, tilt: 0, top: 0, wheel: 0, spin: 0, letters: 0, arrows: 0, norm: 0,
   sum: 0, face: 0,
@@ -113,8 +113,6 @@ export const SCENES = {
   // erratically; then the group is smaller, higher (the probability plot comes under it) and the sphere goes back and forth (0 to 180)
   'steer-ring': { actors: { steer: { pos: [51, -6, 0], scale: 32, opacity: 1, tilt: 16, rock: 12 } } },
   'steer-swing': { actors: { steer: { pos: [26, 24, 0], scale: 15, opacity: 1, tilt: 16, rock: 12, swing: 1 } } },
-  // the sphere takes the colour of the expected hydrophobicity at its angle
-  'steer-eh': { actors: { steer: { pos: [26, 24, 0], scale: 15, opacity: 1, tilt: 16, rock: 12, swing: 1, eh: 1 } } },
   // examples for later slides (not used now): the helix alone, and one PCA, in the left half
   'helix-angle': { camera: [0, 6, 74], target: [0, 3, 0], offsetX: 480, actors: { proteinA: { helix: 1, protein: 0.1, spin: 0.3 } } },
   'helix-moment': { camera: [0, 6, 74], target: [0, 3, 0], offsetX: 480, actors: { proteinA: { helix: 1, protein: 0.1, mix: 1, spin: 0.3 } } },
